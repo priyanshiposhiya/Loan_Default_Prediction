@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,12 +12,19 @@ import {
   RotateCcw,
   Sliders,
   ShieldAlert,
+  Trophy,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { API_BASE_URL } from "../config/api";
+import { useModelMetrics } from "../hooks/useModelMetrics";
 
 const Prediction = () => {
   const navigate = useNavigate();
+  const { metrics } = useModelMetrics();
+  const selectedModel = metrics.selected_model;
 
   const [formData, setFormData] = useState({
     age: "",
@@ -39,7 +46,14 @@ const Prediction = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSlowWakeup, setIsSlowWakeup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const timer = setTimeout(() => setIsSlowWakeup(true), 3000);
+    return () => clearTimeout(timer);
+  }, [isSubmitting]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -120,10 +134,11 @@ const Prediction = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setIsSlowWakeup(false);
     setErrorMessage("");
 
     try {
-      const response = await fetch("https://loan-default-prediction-65ud.onrender.com/api/predict", {
+      const response = await fetch(`${API_BASE_URL}/api/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -154,6 +169,7 @@ const Prediction = () => {
           riskPercentage: result.risk_percentage,
           confidence: result.confidence,
           featureDrivers: result.feature_drivers,
+          selectedModel: result.selected_model || selectedModel,
         },
       });
     } catch (error) {
@@ -172,6 +188,7 @@ const Prediction = () => {
       }
     } finally {
       setIsSubmitting(false);
+      setIsSlowWakeup(false);
     }
   };
 
@@ -240,9 +257,50 @@ const Prediction = () => {
               </h1>
 
               <p className="mt-2.5 max-w-xl mx-auto text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                Feed applicant demographic, financial stability, and credit variables
-                into the calibrated machine learning ensemble.
+                Feed applicant demographic, financial stability, and credit variables.
+                Highest-accuracy model <strong className="font-mono text-emerald-600 dark:text-emerald-400">{selectedModel.name} ({selectedModel.accuracy}%)</strong> is automatically applied for prediction.
               </p>
+
+              {/* Active Highest-Accuracy Model Strip */}
+              <div className="mt-5 p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-left shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                    <Trophy size={15} className="text-emerald-600 dark:text-emerald-400" />
+                    <span>
+                      APPLIED FOR PREDICTION: {selectedModel.name} ({selectedModel.accuracy}% Highest Accuracy)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/model")}
+                    className="text-[11px] font-mono font-bold text-blue-600 dark:text-cyan-400 hover:underline cursor-pointer self-start sm:self-center"
+                  >
+                    View Full Comparison →
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {(metrics.models || []).map((m) => {
+                    const isBest = Boolean(m.selected);
+                    return (
+                      <span
+                        key={m.id}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors ${
+                          isBest
+                            ? "bg-emerald-600 text-white font-bold shadow-xs"
+                            : "bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10"
+                        }`}
+                      >
+                        {isBest && <CheckCircle2 size={12} />}
+                        <span>{m.name}</span>
+                        <span className={isBest ? "text-emerald-100" : "text-slate-400 dark:text-slate-500"}>
+                          {m.accuracy.toFixed(2)}%
+                        </span>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {/* ================= STEP TRACKER ================= */}
@@ -679,11 +737,11 @@ const Prediction = () => {
                 </div>
                 <div>
                   <strong className="text-xs font-mono font-bold text-blue-900 dark:text-cyan-300 block uppercase">
-                    Neural Pipeline Underwriting Protocol
+                    Active Selected Model: {selectedModel.name} ({selectedModel.accuracy}% Accuracy)
                   </strong>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    Input parameters are scaled via StandardScaler and evaluated across the
-                    XGBoost & Random Forest ensemble weights to compute probability of default and SHAP feature attribution.
+                    Input parameters are scaled via StandardScaler and evaluated by {selectedModel.name},
+                    auto-selected as the highest-accuracy classifier across {metrics.models.length} trained models.
                   </p>
                 </div>
               </div>
@@ -734,13 +792,19 @@ const Prediction = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-primary relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-sm font-bold text-white cursor-pointer group"
+                  className="btn-primary relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-sm font-bold text-white cursor-pointer group disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  <CreditCard size={18} className="text-blue-100" />
+                  {isSubmitting ? (
+                    <Loader2 size={18} className="animate-spin text-blue-100" />
+                  ) : (
+                    <CreditCard size={18} className="text-blue-100" />
+                  )}
                   <span className="font-mono tracking-wide">
                     {isSubmitting ? "Running Inference Engine..." : "Execute Neural Risk Inference"}
                   </span>
-                  <ArrowRight size={18} className="arrow-slide-right text-blue-100" />
+                  {!isSubmitting && (
+                    <ArrowRight size={18} className="arrow-slide-right text-blue-100" />
+                  )}
                 </button>
               </div>
 
@@ -749,6 +813,35 @@ const Prediction = () => {
         </section>
 
       </main>
+
+      {isSubmitting && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm px-4"
+        >
+          <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-cyan-500/30 shadow-2xl text-center">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-cyan-500/10 border border-blue-200 dark:border-cyan-500/30 flex items-center justify-center text-blue-600 dark:text-cyan-400">
+              <Loader2 size={28} className="animate-spin" />
+            </div>
+            <h3 className="mt-4 text-lg font-black text-slate-900 dark:text-white">
+              Running Risk Inference
+            </h3>
+            <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Evaluating applicant profile with{" "}
+              <strong className="font-mono text-emerald-600 dark:text-emerald-400">
+                {selectedModel.name}
+              </strong>{" "}
+              ({selectedModel.accuracy}% accuracy)...
+            </p>
+            {isSlowWakeup && (
+              <p className="mt-3 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] font-mono text-amber-700 dark:text-amber-300">
+                Waking up backend server... First request after idle may take 20–50s.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   );

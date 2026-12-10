@@ -1,0 +1,219 @@
+{
+  "trained_at": "2026-12-10T03:30:55.191460+00:00",
+  "selection_criterion": "Highest Test Accuracy",
+  "selected_model": {
+    "id": "random_forest",
+    "name": "Random Forest",
+    "category": "Tree Ensemble",
+    "accuracy": 88.55,
+    "roc_auc": 74.85,
+    "precision": 64.33,
+    "recall": 3.25,
+    "f1_score": 6.19,
+    "training_time_sec": 27.95,
+    "selected": true
+  },
+  "dataset_info": {
+    "total_samples": 255347,
+    "train_samples": 204277,
+    "test_samples": 51070,
+    "num_features": 16,
+    "target_column": "Default"
+  },
+  "feature_importances": [
+    {
+      "key": "Age",
+      "name": "Applicant Age",
+      "description": "Demographic life-stage stability",
+      "importance": 17.11
+    },
+    {
+      "key": "Income",
+      "name": "Annual Income",
+      "description": "Repayment capacity & gross earnings",
+      "importance": 16.86
+    },
+    {
+      "key": "InterestRate",
+      "name": "Interest Rate APR",
+      "description": "Cost of borrowing & monetary risk",
+      "importance": 15.44
+    },
+    {
+      "key": "LoanAmount",
+      "name": "Requested Loan Amount",
+      "description": "Total principal capital at risk",
+      "importance": 13.02
+    },
+    {
+      "key": "MonthsEmployed",
+      "name": "Employment Tenure",
+      "description": "Continuous employment stability",
+      "importance": 9.87
+    },
+    {
+      "key": "CreditScore",
+      "name": "Credit Score (FICO)",
+      "description": "Primary creditworthiness indicator",
+      "importance": 7.59
+    },
+    {
+      "key": "DTIRatio",
+      "name": "Debt-to-Income (DTI)",
+      "description": "Existing debt obligations vs earnings",
+      "importance": 5.75
+    },
+    {
+      "key": "EmploymentType",
+      "name": "Employment Status",
+      "description": "Full-time, part-time, or contract",
+      "importance": 2.2
+    },
+    {
+      "key": "LoanPurpose",
+      "name": "Loan Purpose",
+      "description": "Capital allocation category",
+      "importance": 2.04
+    },
+    {
+      "key": "LoanTerm",
+      "name": "Loan Duration Term",
+      "description": "Amortization window & timeline",
+      "importance": 2.0
+    },
+    {
+      "key": "NumCreditLines",
+      "name": "Active Credit Lines",
+      "description": "Credit accounts currently open",
+      "importance": 1.93
+    },
+    {
+      "key": "Education",
+      "name": "Education Level",
+      "description": "Educational attainment profile",
+      "importance": 1.88
+    },
+    {
+      "key": "MaritalStatus",
+      "name": "Marital Status",
+      "description": "Household structural profile",
+      "importance": 1.4
+    },
+    {
+      "key": "HasCoSigner",
+      "name": "Co-Signer Guarantee",
+      "description": "Secondary guarantor commitment",
+      "importance": 1.12
+    },
+    {
+      "key": "HasDependents",
+      "name": "Dependents",
+      "description": "Household financial obligations",
+      "importance": 1.01
+    },
+    {
+      "key": "HasMortgage",
+      "name": "Existing Mortgage",
+      "description": "Real estate lien obligation",
+      "importance": 0.8
+    }
+  ],
+  "models": [
+    {
+      "id": "random_forest",
+      "name": "Random Forest",
+      "category": "Tree Ensemble",
+      "accuracy": 88.55,
+      "roc_auc": 74.85,
+      "precision": 64.33,
+      "recall": 3.25,
+      "f1_score": 6.19,
+      "training_time_sec": 27.95,
+      "selected": true
+    },
+    {
+      "id": "adaboost",
+      "name": "Boosting (AdaBoost)",
+      "category": "Boosting Ensemble",
+      "accuracy": 88.54,
+      "roc_auc": 74.54,
+      "precision": 58.93,
+      "recall": 4.28,
+      "f1_score": 7.98,
+      "training_time_sec": 16.33,
+      "selected": false
+    },
+    {
+      "id": "logistic_regression",
+      "name": "Logistic Regression",
+      "category": "Linear Model",
+      "accuracy": 88.51,
+      "roc_auc": 74.97,
+      "precision": 60.2,
+      "recall": 3.03,
+      "f1_score": 5.78,
+      "training_time_sec": 0.18,
+      "selected": false
+    },
+    {
+      "id": "naive_bayes",
+      "name": "Naive Bayes (GaussianNB)",
+      "category": "Probabilistic",
+      "accuracy": 88.46,
+      "roc_auc": 75.12,
+      "precision": 64.03,
+      "recall": 1.5,
+      "f1_score": 2.93,
+      "training_time_sec": 0.11,
+      "selected": false
+    },
+    {
+      "id": "svc",
+      "name": "Support Vector Classification (SVC)",
+      "category": "Support Vector Machine",
+      "accuracy": 88.39,
+      "roc_auc": 64.89,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "training_time_sec": 4.31,
+      "selected": false
+    },
+    {
+      "id": "decision_tree",
+      "name": "Decision Tree",
+      "category": "Tree-Based",
+      "accuracy": 88.15,
+      "roc_auc": 71.45,
+      "precision": 42.61,
+      "recall": 5.78,
+      "f1_score": 10.18,
+      "training_time_sec": 3.52,
+      "selected": false
+    },
+    {
+      "id": "knn",
+      "name": "K-Nearest Neighbors (KNN)",
+      "category": "Instance-Based",
+      "accuracy": 87.4,
+      "roc_auc": 61.94,
+      "precision": 31.21,
+      "recall": 7.03,
+      "f1_score": 11.48,
+      "training_time_sec": 0.03,
+      "selected": false
+    },
+    {
+      "id": "bagging",
+      "name": "Bagging Classifier",
+      "category": "Bagging Ensemble",
+      "accuracy": 86.39,
+      "roc_auc": 62.96,
+      "precision": 29.85,
+      "recall": 12.75,
+      "f1_score": 17.86,
+      "training_time_sec": 17.02,
+      "selected": false
+    }
+  ]
+}

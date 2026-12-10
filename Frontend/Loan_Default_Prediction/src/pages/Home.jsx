@@ -11,12 +11,19 @@ import {
   Cpu,
   Layers,
   Lock,
+  Trophy,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import ModelCardGrid from "../components/ModelCardGrid";
+import { useModelMetrics } from "../hooks/useModelMetrics";
 
 const Home = () => {
   const navigate = useNavigate();
+  const { metrics } = useModelMetrics();
+  const selectedModel = metrics.selected_model;
+  const allModels = metrics.models || [];
+  const datasetInfo = metrics.dataset_info || {};
 
   return (
     <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 overflow-x-hidden font-sans">
@@ -62,12 +69,12 @@ const Home = () => {
 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-mono font-medium shadow-xs hover:border-blue-400 dark:hover:border-cyan-400 hover:text-blue-700 dark:hover:text-cyan-300 transition-all duration-200 cursor-default">
                   <Cpu size={13} className="text-blue-600 dark:text-cyan-400" />
-                  <span>92.4% ROC-AUC</span>
+                  <span>{selectedModel.accuracy}% Top Accuracy</span>
                 </span>
 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-mono font-medium shadow-xs hover:border-purple-400 dark:hover:border-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-all duration-200 cursor-default">
                   <Layers size={13} className="text-purple-600 dark:text-purple-400" />
-                  <span>17 Feature Vectors</span>
+                  <span>{datasetInfo.num_features || 16} Feature Vectors</span>
                 </span>
 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-mono font-medium shadow-xs hover:border-emerald-400 dark:hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-all duration-200 cursor-default">
@@ -211,13 +218,13 @@ const Home = () => {
                 </div>
 
                 {/* ================= CONSENSUS BADGE ================= */}
-                <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-blue-50/70 dark:bg-slate-950/80 border border-blue-200/80 dark:border-white/10 hover:border-blue-300 dark:hover:border-white/20 transition-all duration-200">
-                  <div className="flex items-center gap-2 text-xs font-mono font-medium text-blue-800 dark:text-slate-300">
-                    <Sliders size={14} className="text-blue-600 dark:text-cyan-400" />
-                    <span>Ensemble Consensus:</span>
+                <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/30 hover:border-emerald-300 dark:hover:border-emerald-400/50 transition-all duration-200">
+                  <div className="flex items-center gap-2 text-xs font-mono font-medium text-emerald-800 dark:text-emerald-300">
+                    <Sliders size={14} className="text-emerald-600 dark:text-emerald-400" />
+                    <span>Selected Model:</span>
                   </div>
-                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                    ✓ Recommended Approval
+                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 truncate max-w-[190px]">
+                    ✓ {selectedModel.name}
                   </span>
                 </div>
 
@@ -261,7 +268,7 @@ const Home = () => {
                 </span>
               </div>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white font-mono">
-                17 Dims
+                {datasetInfo.num_features || 16} Dims
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
                 Multi-Factor Demographic & Financial Telemetry
@@ -275,14 +282,14 @@ const Home = () => {
                   <ShieldCheck size={20} />
                 </div>
                 <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
-                  ENSEMBLE
+                  SELECTED
                 </span>
               </div>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white font-mono">
-                92.4% AUC
+                {selectedModel.accuracy}% ACC
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
-                High Precision Cross-Validated Scoring
+                Best of {allModels.length} Classifiers ({selectedModel.name})
               </p>
             </div>
 
@@ -304,6 +311,39 @@ const Home = () => {
               </p>
             </div>
 
+          </div>
+        </section>
+
+        {/* ================= ALL CLASSIFICATION MODELS OVERVIEW ================= */}
+        <section className="pb-20 relative z-10">
+          <div className="w-[min(1240px,94%)] mx-auto hover-card p-6 sm:p-8 rounded-3xl border shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-white/10 pb-5">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                  <Trophy size={13} />
+                  <span>MULTI-MODEL TRAINING & SELECTION</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                  All Classification Models ({allModels.length} Trained)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Every classifier is evaluated on the test set; the highest-accuracy model is highlighted and selected for production inference.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/model")}
+                className="btn-secondary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold cursor-pointer self-start sm:self-center flex-shrink-0"
+              >
+                <span>Full Benchmark Table</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+
+            <div className="mt-6">
+              <ModelCardGrid models={allModels} />
+            </div>
           </div>
         </section>
 

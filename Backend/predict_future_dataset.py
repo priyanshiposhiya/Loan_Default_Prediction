@@ -66,7 +66,14 @@ def predict_future_file(input_csv_path, output_csv_path="future_predictions.csv"
     X_scaled = scaler.transform(X)
 
     # Predict
-    print("\n[+] Running inference using trained Random Forest model...")
+    metrics_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model", "model_metrics.json")
+    model_name = "Selected Best Model"
+    if os.path.exists(metrics_path):
+        import json
+        with open(metrics_path, "r", encoding="utf-8") as mf:
+            model_name = json.load(mf).get("selected_model", {}).get("name", model_name)
+
+    print(f"\n[+] Running inference using trained {model_name}...")
     predictions = model.predict(X_scaled)
     probabilities = model.predict_proba(X_scaled)
 

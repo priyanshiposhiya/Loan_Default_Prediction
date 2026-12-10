@@ -592,3 +592,96 @@ a:hover .arrow-expand-line {
   animation: chevronWave 1.4s ease-in-out infinite;
   animation-delay: 0.4s;
 }
+
+/* =========================================
+   RESPONSIVE MODEL BENCHMARK TABLE
+   ========================================= */
+.models-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(620px, 75vh);
+  container-type: inline-size;
+}
+
+.models-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  --label-rank: "Rank";
+  --label-category: "Category";
+  --label-accuracy: "Accuracy";
+  --label-roc: "ROC-AUC";
+  --label-precision: "Precision";
+  --label-recall: "Recall";
+  --label-f1: "F1-Score";
+  --label-time: "Train Time";
+  --label-status: "Selection";
+}
+
+.models-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.models-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+@container (width < 720px) {
+  .models-table,
+  .models-table thead,
+  .models-table tbody,
+  .models-table tr,
+  .models-table th,
+  .models-table td {
+    display: block;
+  }
+
+  .models-table thead {
+    display: none;
+  }
+
+  .models-table tr {
+    margin-block-end: 0.875rem;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .models-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding-block-end: 0.5rem;
+    margin-block-end: 0.5rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .models-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.35rem;
+    padding-inline: 0;
+  }
+
+  .models-table tbody td::before {
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0.7;
+    font-weight: 600;
+  }
+
+  .models-table tbody td:nth-child(1)::before { content: var(--label-rank) ": "; }
+  .models-table tbody td:nth-child(3)::before { content: var(--label-category) ": "; }
+  .models-table tbody td:nth-child(4)::before { content: var(--label-accuracy) ": "; }
+  .models-table tbody td:nth-child(5)::before { content: var(--label-roc) ": "; }
+  .models-table tbody td:nth-child(6)::before { content: var(--label-precision) ": "; }
+  .models-table tbody td:nth-child(7)::before { content: var(--label-recall) ": "; }
+  .models-table tbody td:nth-child(8)::before { content: var(--label-f1) ": "; }
+  .models-table tbody td:nth-child(9)::before { content: var(--label-time) ": "; }
+  .models-table tbody td:nth-child(10)::before { content: var(--label-status) ": "; }
+}

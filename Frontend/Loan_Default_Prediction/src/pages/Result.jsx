@@ -15,12 +15,15 @@ import {
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { useModelMetrics } from "../hooks/useModelMetrics";
 
 const Result = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { metrics } = useModelMetrics();
 
   const predictionData = location.state;
+  const activeModel = predictionData?.selectedModel || metrics.selected_model;
 
   // Guard: If no prediction was executed by the backend, require submission
   if (!predictionData || predictionData.prediction === undefined) {
@@ -162,9 +165,9 @@ const Result = () => {
                   </h2>
                 </div>
 
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-mono font-semibold">
-                  <Brain size={15} className="text-indigo-600 dark:text-purple-400" />
-                  <span>XGBoost + RF Ensemble</span>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-semibold">
+                  <Brain size={15} className="text-emerald-600 dark:text-emerald-400" />
+                  <span>Applied Model (Highest Accuracy): {activeModel.name} ({activeModel.accuracy}%)</span>
                 </div>
               </div>
 
@@ -326,7 +329,7 @@ const Result = () => {
                 </h3>
 
                 <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed min-h-[48px] font-normal">
-                  Score derived from 10-fold cross-validated XGBoost decision trees and Random Forest voting matrix.
+                  Predicted by {activeModel.name}, selected as the highest-accuracy classifier ({activeModel.accuracy}% test accuracy).
                 </p>
 
                 <div className="mt-4 flex items-center gap-2 text-xs font-mono font-bold text-blue-600 dark:text-cyan-400 pt-3 border-t border-slate-100 dark:border-white/10">
